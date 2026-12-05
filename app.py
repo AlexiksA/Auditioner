@@ -7,9 +7,10 @@ from scope import Scope
 
 SLIDER_STEPS = 1000  # slider runs 0..SLIDER_STEPS
 
-# Equal-temperament notes, semitones relative to A4 (A4 = 440 Hz).
-NOTES = {"C4": -9, "D4": -7, "E4": -5, "F4": -4, "G4": -2, "A4": 0,
-         "B4": 2, "C5": 3}
+# Published note frequencies in Hz (A4 = 440), copied from the table at
+# https://phys.unsw.edu.au/jw/notes.html (J. Wolfe, UNSW), not computed.
+NOTES = {"C4": 261.63, "D4": 293.67, "E4": 329.63, "F4": 349.23,
+         "G4": 392.00, "A4": 440.00, "B4": 493.88, "C5": 523.25}
 PRESET_HZ = (100, 1000, 10000)  # handy fixed test tones
 
 
@@ -17,11 +18,6 @@ def freq_to_slider(freq):
     """Frequency (Hz) -> slider position 0..SLIDER_STEPS on a linear scale."""
     ratio = (clamp_freq(freq) - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
     return ratio * SLIDER_STEPS
-
-
-def note_freq(note):
-    """Frequency (Hz) of a note name from NOTES, e.g. note_freq('C4') -> 261.63."""
-    return 440.0 * 2 ** (NOTES[note] / 12)
 
 
 def slider_to_freq(pos):
@@ -76,7 +72,7 @@ class App(ttk.Frame):
         presets.grid(row=4, column=0, sticky="ew")
         for i, note in enumerate(NOTES):
             ttk.Button(presets, text=note, width=5,
-                       command=lambda n=note: self.set_frequency(note_freq(n))
+                       command=lambda n=note: self.set_frequency(NOTES[n])
                        ).grid(row=0, column=i, padx=1)
         for i, hz in enumerate(PRESET_HZ):
             label = f"{hz // 1000}k" if hz >= 1000 else str(hz)
