@@ -13,7 +13,7 @@ live oscilloscope showing what you're playing.
 - **Click-free audio**: the oscillator keeps its phase between blocks, so
   changing frequency is smooth, and start/stop use a 20 ms fade.
 - **Volume slider**: starts at 20% for safety.
-- **Presets**: notes C4-C5 using published frequencies (A4 = 440 Hz) and 100 Hz,
+- **Presets**: notes C4-C5 tuned to A4 = 442 Hz (the published 440 Hz table, shifted by 442/440) and 100 Hz,
   1 kHz and 10 kHz test tones.
 - **Oscilloscope**: graticule, glow trace, and a readout of the frequency,
   nearest note with cents (`A4 +8¢`), wave type, volume and time span.

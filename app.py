@@ -2,15 +2,18 @@
 import tkinter as tk
 from tkinter import ttk
 
-from engine import MAX_FREQ, MIN_FREQ, WAVEFORMS, Oscillator, clamp_freq
+from engine import A4_HZ, MAX_FREQ, MIN_FREQ, WAVEFORMS, Oscillator, clamp_freq
 from scope import Scope
 
 SLIDER_STEPS = 1000  # slider runs 0..SLIDER_STEPS
 
-# Published note frequencies in Hz (A4 = 440), copied from the table at
+# Published note frequencies in Hz for A4 = 440, copied from the table at
 # https://phys.unsw.edu.au/jw/notes.html (J. Wolfe, UNSW), not computed.
-NOTES = {"C4": 261.63, "D4": 293.67, "E4": 329.63, "F4": 349.23,
-         "G4": 392.00, "A4": 440.00, "B4": 493.88, "C5": 523.25}
+NOTES_A440 = {"C4": 261.63, "D4": 293.67, "E4": 329.63, "F4": 349.23,
+              "G4": 392.00, "A4": 440.00, "B4": 493.88, "C5": 523.25}
+# The whole scale retuned so A4 = A4_HZ (442 by default): every note is
+# shifted by the same ratio, which keeps the intervals between them intact.
+NOTES = {n: round(f * A4_HZ / 440.0, 2) for n, f in NOTES_A440.items()}
 PRESET_HZ = (100, 1000, 10000)  # handy fixed test tones
 
 

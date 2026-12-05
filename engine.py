@@ -11,6 +11,7 @@ SAMPLE_RATE = 48000          # needed so tones up to 24 kHz stay below Nyquist
 MIN_FREQ = 1.0
 MAX_FREQ = 24000.0
 WAVEFORMS = ("sine", "square", "sawtooth")
+A4_HZ = 442.0               # concert-pitch reference used for note presets/readout
 FADE_SECONDS = 0.02          # fade in/out length, avoids clicks on start/stop
 
 

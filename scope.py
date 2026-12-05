@@ -4,7 +4,7 @@ import tkinter as tk
 
 import numpy as np
 
-from engine import render
+from engine import A4_HZ, render
 
 CYCLES = 3                  # periods drawn across the screen
 REFRESH_MS = 33             # ~30 fps
@@ -22,10 +22,10 @@ def format_freq(freq):
 
 
 def note_and_cents(freq):
-    """Nearest equal-temperament note (A4 = 440) and the offset in cents."""
+    """Nearest equal-temperament note (A4 = A4_HZ) and the offset in cents."""
     if freq < 16:
         return "—"            # below the audible range: no note
-    exact = 12 * math.log2(freq / 440)
+    exact = 12 * math.log2(freq / A4_HZ)
     n = round(exact)
     cents = round((exact - n) * 100)
     name = NOTE_NAMES[(n + 9) % 12] + str(4 + (n + 9) // 12)
