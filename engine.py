@@ -59,6 +59,11 @@ class Oscillator:
     def playing(self):
         return self._playing
 
+    @property
+    def gain(self):
+        """Current fade gain 0..1 (ramps up on start, down on stop)."""
+        return self._gain
+
     def start(self):
         import sounddevice as sd  # imported lazily so render() is testable alone
         with self._lock:
