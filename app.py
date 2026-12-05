@@ -6,11 +6,21 @@ from engine import MAX_FREQ, MIN_FREQ, WAVEFORMS, Oscillator, clamp_freq
 
 SLIDER_STEPS = 1000  # slider runs 0..SLIDER_STEPS
 
+# Equal-temperament notes, semitones relative to A4 (A4 = 440 Hz).
+NOTES = {"C4": -9, "D4": -7, "E4": -5, "F4": -4, "G4": -2, "A4": 0,
+         "B4": 2, "C5": 3}
+PRESET_HZ = (100, 1000, 10000)  # handy fixed test tones
+
 
 def freq_to_slider(freq):
     """Frequency (Hz) -> slider position 0..SLIDER_STEPS on a linear scale."""
     ratio = (clamp_freq(freq) - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
     return ratio * SLIDER_STEPS
+
+
+def note_freq(note):
+    """Frequency (Hz) of a note name from NOTES, e.g. note_freq('C4') -> 261.63."""
+    return 440.0 * 2 ** (NOTES[note] / 12)
 
 
 def slider_to_freq(pos):
@@ -61,12 +71,25 @@ class App(ttk.Frame):
                             variable=self.wave_var,
                             command=self._on_wave).pack(side="left", padx=8)
 
-        ttk.Label(self, text="Volume").grid(row=4, column=0, sticky="w")
+        presets = ttk.LabelFrame(self, text="Presets", padding=8)
+        presets.grid(row=4, column=0, sticky="ew")
+        for i, note in enumerate(NOTES):
+            ttk.Button(presets, text=note, width=5,
+                       command=lambda n=note: self.set_frequency(note_freq(n))
+                       ).grid(row=0, column=i, padx=1)
+        for i, hz in enumerate(PRESET_HZ):
+            label = f"{hz // 1000}k" if hz >= 1000 else str(hz)
+            ttk.Button(presets, text=f"{label} Hz", width=5,
+                       command=lambda h=hz: self.set_frequency(h)
+                       ).grid(row=1, column=i, padx=1, pady=(4, 0))
+
+        ttk.Label(self, text="Volume").grid(row=5, column=0, sticky="w",
+                                            pady=(12, 0))
         ttk.Scale(self, from_=0, to=100, variable=self.volume_var,
-                  command=self._on_volume).grid(row=5, column=0, sticky="ew")
+                  command=self._on_volume).grid(row=6, column=0, sticky="ew")
 
         self.play_btn = ttk.Button(self, text="Play", command=self.toggle_play)
-        self.play_btn.grid(row=6, column=0, pady=(14, 0), ipadx=20, ipady=4)
+        self.play_btn.grid(row=7, column=0, pady=(14, 0), ipadx=20, ipady=4)
 
     # -- frequency: one setter keeps slider, text box and engine in sync ------
     def set_frequency(self, freq):
