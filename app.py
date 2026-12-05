@@ -92,7 +92,42 @@ class App(ttk.Frame):
         self.play_btn = ttk.Button(self, text="Play", command=self.toggle_play)
         self.play_btn.grid(row=7, column=0, pady=(14, 0), ipadx=20, ipady=4)
 
-        Scope(self, self.osc).grid(row=8, column=0, sticky="ew", pady=(14, 0))
+        head = ttk.Frame(self)
+        head.grid(row=8, column=0, sticky="ew", pady=(14, 2))
+        ttk.Label(head, text="Scope").pack(side="left")
+        self.dock_btn = ttk.Button(head, text="Undock \u21f1", width=10,
+                                   command=self.toggle_dock)
+        self.dock_btn.pack(side="right")
+        self.scope_host = ttk.Frame(self)
+        self.scope_host.grid(row=9, column=0, sticky="nsew")
+        self.scope_host.columnconfigure(0, weight=1)
+        self.scope_win = None  # Toplevel while undocked, else None
+        self.scope = Scope(self.scope_host, self.osc)
+        self.scope.grid(sticky="ew")
+
+    def toggle_dock(self):
+        """Move the scope between the main window and its own window.
+
+        Scope keeps no state of its own (it reads everything from the
+        oscillator), so we just destroy it and build a fresh one.
+        """
+        self.scope.destroy()
+        if self.scope_win is None:
+            win = self.scope_win = tk.Toplevel(self)
+            win.title("Scope \u2014 Frequency Sound Tester")
+            win.geometry("640x360")
+            win.protocol("WM_DELETE_WINDOW", self.toggle_dock)  # close = dock
+            self.scope = Scope(win, self.osc)
+            self.scope.pack(fill="both", expand=True)
+            self.scope_host.grid_remove()
+            self.dock_btn.config(text="Dock \u21f2")
+        else:
+            self.scope_win.destroy()
+            self.scope_win = None
+            self.scope_host.grid()
+            self.scope = Scope(self.scope_host, self.osc)
+            self.scope.grid(sticky="ew")
+            self.dock_btn.config(text="Undock \u21f1")
 
     # -- frequency: one setter keeps slider, text box and engine in sync ------
     def set_frequency(self, freq):
