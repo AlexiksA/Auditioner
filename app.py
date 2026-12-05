@@ -1,22 +1,21 @@
 """Frequency sound tester: Tkinter UI on top of engine.Oscillator."""
-import math
 import tkinter as tk
 from tkinter import ttk
 
 from engine import MAX_FREQ, MIN_FREQ, WAVEFORMS, Oscillator, clamp_freq
 
-SLIDER_STEPS = 1000  # resolution of the log-scale slider
+SLIDER_STEPS = 1000  # slider runs 0..SLIDER_STEPS
 
 
 def freq_to_slider(freq):
-    """Frequency (Hz) -> slider position 0..SLIDER_STEPS on a log scale."""
-    ratio = math.log(clamp_freq(freq) / MIN_FREQ) / math.log(MAX_FREQ / MIN_FREQ)
+    """Frequency (Hz) -> slider position 0..SLIDER_STEPS on a linear scale."""
+    ratio = (clamp_freq(freq) - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)
     return ratio * SLIDER_STEPS
 
 
 def slider_to_freq(pos):
-    """Slider position 0..SLIDER_STEPS -> frequency (Hz) on a log scale."""
-    return MIN_FREQ * (MAX_FREQ / MIN_FREQ) ** (float(pos) / SLIDER_STEPS)
+    """Slider position 0..SLIDER_STEPS -> frequency (Hz) on a linear scale."""
+    return MIN_FREQ + (MAX_FREQ - MIN_FREQ) * float(pos) / SLIDER_STEPS
 
 
 class App(ttk.Frame):
@@ -52,7 +51,7 @@ class App(ttk.Frame):
         entry.bind("<FocusOut>", self._on_entry)
         ttk.Label(row, text="Hz").grid(row=0, column=2, padx=(4, 0))
 
-        ttk.Label(self, text=f"{MIN_FREQ:g} Hz - {MAX_FREQ:g} Hz (log scale)",
+        ttk.Label(self, text=f"{MIN_FREQ:g} Hz - {MAX_FREQ:g} Hz (linear scale)",
                   foreground="gray").grid(row=2, column=0, sticky="w")
 
         wave = ttk.LabelFrame(self, text="Wave type", padding=8)
