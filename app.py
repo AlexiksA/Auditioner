@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from engine import MAX_FREQ, MIN_FREQ, WAVEFORMS, Oscillator, clamp_freq
+from scope import Scope
 
 SLIDER_STEPS = 1000  # slider runs 0..SLIDER_STEPS
 
@@ -90,6 +91,8 @@ class App(ttk.Frame):
 
         self.play_btn = ttk.Button(self, text="Play", command=self.toggle_play)
         self.play_btn.grid(row=7, column=0, pady=(14, 0), ipadx=20, ipady=4)
+
+        Scope(self, self.osc).grid(row=8, column=0, sticky="ew", pady=(14, 0))
 
     # -- frequency: one setter keeps slider, text box and engine in sync ------
     def set_frequency(self, freq):
